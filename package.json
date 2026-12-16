@@ -45,10 +45,10 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.9.2",
     "@msw/cloudflare": "^0.2.0",
-    "@types/node": "^22.20.7",
-    "msw": "^3.0.7",
+    "@types/node": "^22.20.8",
+    "msw": "^3.0.10",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1",
+    "vitest": "^5.1.2",
     "wrangler": "^4.168.0"
   },
   "cloudflare": {
