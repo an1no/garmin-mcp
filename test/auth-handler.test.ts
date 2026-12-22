@@ -59,12 +59,16 @@ function expectSecurityHeaders(res: Response) {
 }
 
 describe("static routes", () => {
-	it("GET / shows the MCP URL with security headers", async () => {
+	it("GET / shows the MCP URL and connection steps with security headers", async () => {
 		const { env } = makeEnv();
 		const res = await call(env, new Request(`${ORIGIN}/`));
 		expect(res.status).toBe(200);
+		const html = await res.text();
 		// escapeHtml also escapes "/", so the URL appears as https:&#47;&#47;host&#47;mcp.
-		expect(await res.text()).toContain("garmin-mcp.example.workers.dev&#47;mcp");
+		expect(html).toContain("garmin-mcp.example.workers.dev&#47;mcp");
+		expect(html).toContain("Connect to Gemini");
+		expect(html).toContain("Connect to Claude");
+		expect(html).not.toContain("<script");
 		expectSecurityHeaders(res);
 	});
 

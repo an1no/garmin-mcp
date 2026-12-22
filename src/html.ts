@@ -25,10 +25,16 @@ const STYLES = `
 @media (prefers-color-scheme: dark) { :root { --bg:#0f1218; --card:#181c24; --fg:#e8ebf1; --muted:#9aa3b5; --accent:#5aa9ff; --danger:#ff7b72; --warn-bg:#3a2a10; --warn-fg:#ffcf8a; --border:#2b3140; } }
 * { box-sizing: border-box; }
 body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:24px; }
-main { width:100%; max-width:440px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px; box-shadow:0 8px 30px rgba(0,0,0,.08); }
+main { width:100%; max-width:520px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px; box-shadow:0 8px 30px rgba(0,0,0,.08); }
 h1 { font-size:1.3rem; margin:0 0 4px; }
 p { margin:10px 0; }
 .muted { color:var(--muted); font-size:.92rem; }
+.url-box { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin:14px 0; background:var(--bg); }
+.url-box code { display:block; font-size:.92rem; word-break:break-all; user-select:all; -webkit-user-select:all; }
+details { border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin:10px 0; }
+summary { cursor:pointer; font-weight:600; }
+details ol { margin:10px 0 4px; padding-left:20px; font-size:.94rem; }
+details li { margin:5px 0; }
 .facts { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin:16px 0; font-size:.94rem; }
 .facts div { display:flex; justify-content:space-between; gap:12px; padding:3px 0; }
 .facts dt { color:var(--muted); } .facts dd { margin:0; font-weight:600; text-align:right; word-break:break-all; }
@@ -110,9 +116,27 @@ export function messagePage(title: string, message: string): string {
 export function homePage(mcpUrl: string): string {
 	return layout(
 		"Garmin MCP server",
-		`<h1>Garmin MCP server</h1>
-<p>This is a private Model Context Protocol server for one person's Garmin Connect data.</p>
-<p class="muted">MCP endpoint (Streamable HTTP, OAuth 2.0):</p>
-<p><code>${escapeHtml(mcpUrl)}</code></p>`,
+		`<h1>Garmin MCP server is running</h1>
+<p>Copy this MCP server URL and paste it into Gemini or Claude:</p>
+<div class="url-box"><code>${escapeHtml(mcpUrl)}</code></div>
+<details open>
+  <summary>Connect to Gemini</summary>
+  <ol>
+    <li>Open <strong>gemini.google.com</strong> &rarr; <strong>Settings</strong> &rarr; connected apps &rarr; <strong>Connect to an MCP server</strong>.</li>
+    <li>Paste the URL above and leave <strong>Additional settings</strong> empty.</li>
+    <li>On the approval page, verify the destination is Google, enter your admin password, and select <strong>Approve</strong>.</li>
+    <li>In chats, type <code>@</code> and pick the app before asking.</li>
+  </ol>
+</details>
+<details>
+  <summary>Connect to Claude</summary>
+  <ol>
+    <li>Open <strong>Settings</strong> &rarr; <strong>Connectors</strong> &rarr; <strong>Add custom connector</strong>.</li>
+    <li>Name it (e.g. <code>Garmin Connect</code>), paste the URL above, leave advanced settings empty, and select <strong>Add</strong> &rarr; <strong>Connect</strong>.</li>
+    <li>On the approval page, verify the destination is Claude, enter your admin password, and select <strong>Approve</strong>.</li>
+    <li>Make sure the connector is enabled in the tools menu next to the message box.</li>
+  </ol>
+</details>
+<p class="muted">Private, read-only MCP server for one person's Garmin Connect data. Only you can approve apps with your admin password.</p>`,
 	);
 }

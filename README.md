@@ -27,19 +27,91 @@ the data from Garmin's official Personal API.
 
 ---
 
-## Quick start (about 5 minutes)
+## Quick start: no coding required (about 5 minutes)
 
-### What you need
+Everything happens in your browser — no terminal, no Node.js, no code.
 
-| | What | How to get it |
-| --- | --- | --- |
-| 1 | **Node.js 22.12 or newer** | Check with `node --version`. Install the LTS version from [nodejs.org](https://nodejs.org) if needed. |
-| 2 | **Git** | Check with `git --version`. Install from [git-scm.com](https://git-scm.com) if needed. |
-| 3 | **A Cloudflare account** (free) | Sign up at [dash.cloudflare.com/sign-up](https://dash.cloudflare.com/sign-up). Setup logs you in through the browser. |
-| 4 | **A Garmin Personal API key** | See [Getting a Garmin Personal API key](#getting-a-garmin-personal-api-key) below. |
-| 5 | **Gemini or Claude** | Gemini with "Connect to an MCP server" in its settings, or Claude with custom connectors (see [Other MCP clients](#other-mcp-clients)). |
+**What you need:** a Garmin Connect account, a free [Cloudflare](https://dash.cloudflare.com/sign-up) account, a free
+[GitHub](https://github.com/signup) account (Cloudflare uses it to store your private copy), and **Gemini** (with
+"Connect to an MCP server" in settings) or **Claude** (with custom connectors).
 
-### Install and deploy
+### 1. Getting a Garmin Personal API key
+
+1. Sign in to [Garmin Connect](https://connect.garmin.com) **on the web** (this page isn't in the mobile app).
+2. Open the **Personal API Key** page (Garmin's instructions:
+   [Garmin Connect Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api)).
+3. Select **Create Key**, accept the terms and choose an expiration: 30 days, 90 days, 180 days or **1 year** (recommended).
+4. **Copy the key right away.** Garmin shows it only once. If you lose it, delete it and create a new one.
+
+Garmin emails you about a week before the key expires. See [Renewing the Garmin key](#renewing-the-garmin-key).
+
+### 2. Deploy with one click
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/an1no/garmin-mcp)
+
+The button copies this repository into your GitHub (or GitLab) account and deploys your own private server on
+Cloudflare's free plan:
+
+1. Log in to Cloudflare and connect your GitHub account when asked. Ticking **Create private Git repository** is a
+   good idea.
+2. Under **KV namespace**, choose **Create new**.
+3. Fill in the two secret fields:
+   - **GARMIN_PERSONAL_API_KEY:** paste the key you copied in Step 1.
+   - **MCP_ADMIN_PASSWORD:** make up a long password (at least 12 characters) and save it in your password manager —
+     you'll enter it once when approving Gemini or Claude.
+   - Leave all other fields (**Project name**, **TIMEZONE**, **CYCLE_TRACKING**, **DAILY_SUMMARY_HOUR**) as they are.
+4. Select **Deploy**. When the build finishes, click **Visit** — your server's home page will show your ready-to-copy
+   **MCP server URL** (ending in `/mcp`) along with the connection steps below.
+
+*(Every push to your copy redeploys it automatically. Your copy doesn't follow this repository by itself: to get updates,
+pull them from `an1no/garmin-mcp` into your copy, or use the [terminal setup](#using-the-terminal-npm-run-setup) below.)*
+
+### 3. Connect it to Gemini
+
+1. Open [gemini.google.com](https://gemini.google.com), go to **Settings**, find the connected apps section and
+   choose to connect an MCP server. The dialog is titled **"Connect to an MCP server"**; Google moves these menus
+   around from time to time.
+2. Paste your **MCP server URL** (the one ending in `/mcp`).
+3. Leave **"Additional settings"** empty. Gemini registers itself automatically; you don't need a client ID or
+   secret.
+4. A page from your server opens: **"Connect your Garmin data"**. Check that access will be sent to a Google
+   address, enter your **admin password** and select **Approve**.
+5. In a chat, type **`@`**, pick the app, then ask your question.
+
+**Always @-mention the app.** Without it, Gemini answers from general knowledge and says it can't see your Garmin
+data. Gemini's **Developer Mode** panel shows the app's tools (*Tool schemas*) and every call it makes
+(*Event log*), which helps if something looks wrong.
+
+Gemini keeps you connected as long as you use the app at least once every 30 days.
+
+### Other MCP clients
+
+The server speaks standard MCP over Streamable HTTP with OAuth (Dynamic Client Registration and Client ID Metadata
+Documents), so clients that support remote MCP servers with OAuth work the same way: add the server URL, approve on
+the password page, ask. Tested end to end: the **Gemini** web app and **Claude**.
+
+**Claude** (claude.ai, desktop and mobile apps):
+
+1. **Settings** → **Connectors** → **Add custom connector**.
+2. Name it (e.g. `Garmin Connect`), paste your **MCP server URL**, leave the advanced settings empty, **Add**.
+3. **Connect**. On the approval page, check that access will be sent to `claude.ai` (or `claude.com`), enter your
+   admin password and **Approve**.
+4. In a chat, make sure the connector is enabled (tools menu next to the message box), then ask.
+
+If you try another client, please open an issue with how it went.
+
+On the approval page, always check that access will be sent to the app you're connecting (the page shows the
+destination host) before you enter your password.
+
+---
+
+## Alternative setups (terminal or AI coding agent)
+
+### Using the terminal (`npm run setup`)
+
+Prefer the command line (or don't want a GitHub copy)? You need **Node.js 22.12 or newer** ([nodejs.org](https://nodejs.org)),
+**Git** ([git-scm.com](https://git-scm.com)), a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a
+[Garmin Personal API key](#1-getting-a-garmin-personal-api-key).
 
 ```powershell
 git clone https://github.com/an1no/garmin-mcp.git
@@ -79,24 +151,6 @@ part of all your Worker URLs. Then run `npm run setup` again.
 
 Running `npm run setup` again later is safe: it redeploys and keeps your existing password and Garmin key.
 
-### Or: deploy with one click (no terminal)
-
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/an1no/garmin-mcp)
-
-The button copies this repository into your GitHub (or GitLab) account and deploys it from there:
-
-1. Log in to Cloudflare and connect your GitHub account when asked. Ticking **Create private Git repository** is a
-   good idea.
-2. **Project name:** keep `garmin-mcp` or choose another; it becomes part of your URL. **KV namespace:**
-   **Create new**.
-3. Fill in the two secrets: **GARMIN_PERSONAL_API_KEY** (see [below](#getting-a-garmin-personal-api-key)) and
-   **MCP_ADMIN_PASSWORD**: a long random password (at least 12 characters) that you keep in a password manager.
-   Leave **TIMEZONE** as `auto`.
-4. **Deploy.** When the build finishes, your MCP server URL is `https://<project-name>.<your-subdomain>.workers.dev/mcp`.
-
-Every push to your copy redeploys it automatically. Your copy doesn't follow this repository by itself: to get
-updates, pull them from `an1no/garmin-mcp` into your copy (or use `npm run setup` from a clone of this one).
-
 ### Or: let an Agent Skill do it
 
 [`skills/garmin-mcp-setup`](skills/garmin-mcp-setup/SKILL.md) is an [Agent Skill](https://agentskills.io): instructions
@@ -118,53 +172,6 @@ mkdir -p ~/.claude/skills/garmin-mcp-setup && curl -fsSL https://raw.githubuserc
 
 Then ask, for example, *"Set up my Garmin data in Gemini."* Other agents that support Agent Skills take the same
 folder in their own skills directory (see their docs).
-
-### Connect it to Gemini
-
-1. Open [gemini.google.com](https://gemini.google.com), go to **Settings**, find the connected apps section and
-   choose to connect an MCP server. The dialog is titled **"Connect to an MCP server"**; Google moves these menus
-   around from time to time.
-2. Paste your **MCP server URL** (the one ending in `/mcp`).
-3. Leave **"Additional settings"** empty. Gemini registers itself automatically; you don't need a client ID or
-   secret.
-4. A page from your server opens: **"Connect your Garmin data"**. Check that access will be sent to a Google
-   address, enter your **admin password** and select **Approve**.
-5. In a chat, type **`@`**, pick the app, then ask your question.
-
-**Always @-mention the app.** Without it, Gemini answers from general knowledge and says it can't see your Garmin
-data. Gemini's **Developer Mode** panel shows the app's tools (*Tool schemas*) and every call it makes
-(*Event log*), which helps if something looks wrong.
-
-Gemini keeps you connected as long as you use the app at least once every 30 days.
-
-### Other MCP clients
-
-The server speaks standard MCP over Streamable HTTP with OAuth (Dynamic Client Registration and Client ID Metadata
-Documents), so clients that support remote MCP servers with OAuth work the same way: add the server URL, approve on
-the password page, ask. Tested end to end: the **Gemini** web app and **Claude**.
-
-**Claude** (claude.ai, desktop and mobile apps):
-
-1. **Settings** → **Connectors** → **Add custom connector**.
-2. Name it (e.g. `Garmin Connect`), paste your **MCP server URL**, leave the advanced settings empty, **Add**.
-3. **Connect**. On the approval page, check that access will be sent to `claude.ai` (or `claude.com`), enter your
-   admin password and **Approve**.
-4. In a chat, make sure the connector is enabled (tools menu next to the message box), then ask.
-
-If you try another client, please open an issue with how it went.
-
-On the approval page, always check that access will be sent to the app you're connecting (the page shows the
-destination host) before you enter your password.
-
-### Getting a Garmin Personal API key
-
-1. Sign in to [Garmin Connect](https://connect.garmin.com) **on the web**.
-2. Open the **Personal API Key** page (Garmin's instructions:
-   [Garmin Connect Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api)).
-3. Select **Create Key**, accept the terms and choose an expiration: 30 days, 90 days, 180 days or 1 year.
-4. **Copy the key right away.** Garmin shows it only once. If you lose it, delete it and create a new one.
-
-Garmin emails you about a week before the key expires. See [Renewing the Garmin key](#renewing-the-garmin-key).
 
 ---
 
@@ -366,7 +373,7 @@ rejected).
 
 ### Renewing the Garmin key
 
-Create a new key on Garmin Connect (see [above](#getting-a-garmin-personal-api-key)), then run:
+Create a new key on Garmin Connect (see [above](#1-getting-a-garmin-personal-api-key)), then run:
 
 ```powershell
 npm run setup -- --update-key
